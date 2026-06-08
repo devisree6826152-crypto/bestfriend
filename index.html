@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Best Friend Day! ❤️</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A beautiful and interactive surprise website for my best friend. Cherishing our memories, adventures, and journey together.">
+  <meta name="keywords" content="Best Friend, Best Friend Day, Surprise, Memory Gallery, Slideshow, Timeline, friendship">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- Scroll Progress Indicator -->
+  <div id="scroll-progress"></div>
+
+  <!-- Custom Cursor Effects -->
+  <div class="custom-cursor-dot" id="custom-cursor-dot"></div>
+  <div class="custom-cursor-ring" id="custom-cursor-ring"></div>
+
+  <!-- Floating Background Canvas for Particles -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Sticky Navigation Header -->
+  <header class="main-header">
+    <div class="logo">
+      <i class="fa-solid fa-heart pulse-heart"></i>
+      <span>Bestie<span class="highlight">Surprise</span></span>
+    </div>
+    
+    <nav class="navbar" id="navbar">
+      <a href="#hero" class="nav-link active">Home</a>
+      <a href="#upload-section" class="nav-link">Upload</a>
+      <a href="#gallery-section" class="nav-link">Memories</a>
+      <a href="#timeline-section" class="nav-link">Our Journey</a>
+      <a href="#reasons-section" class="nav-link">Why You?</a>
+      <a href="#quotes-section" class="nav-link">Quotes</a>
+    </nav>
+
+    <div class="header-actions">
+      <!-- Friend Name Customize Button -->
+      <button class="icon-btn" id="customize-btn" title="Customize Friend Name">
+        <i class="fa-solid fa-user-pen"></i>
+      </button>
+      
+      <!-- Theme Switcher Toggle -->
+      <button class="icon-btn" id="theme-toggle" title="Toggle Light/Dark Mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      
+      <!-- Mobile Menu Hamburger -->
+      <button class="hamburger-menu" id="hamburger-menu" aria-label="Toggle Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-Screen Hero Banner -->
+  <section id="hero" class="hero-section">
+    <div class="hero-content">
+      <div class="emoji-wrapper">
+        <span class="floating-emoji">✨</span>
+        <span class="floating-emoji">💖</span>
+        <span class="floating-emoji">⭐️</span>
+      </div>
+      <h1 class="hero-title">Happy Best Friend Day,<br><span id="friend-name-display" class="name-gradient">Bestie</span> ❤️</h1>
+      <p class="hero-subtitle">
+        <span id="typed-subtitle"></span><span class="typing-cursor">|</span>
+      </p>
+      <div class="hero-buttons">
+        <a href="#gallery-section" class="btn btn-primary" id="cta-see-memories">
+          <i class="fa-solid fa-images"></i> See Our Memories
+        </a>
+        <a href="#upload-section" class="btn btn-secondary">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Upload Photos
+        </a>
+      </div>
+    </div>
+    <div class="scroll-down">
+      <span>Scroll Down</span>
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <!-- Photo Upload & Editor Section -->
+  <section id="upload-section" class="section reveal">
+    <div class="container">
+      <h2 class="section-title">Share Your Memories</h2>
+      <p class="section-subtitle">Upload your favorite moments together. Photos are compressed & saved in your browser locally!</p>
+
+      <div class="upload-grid">
+        <!-- Drag & Drop Area -->
+        <div class="upload-zone" id="drop-zone">
+          <i class="fa-solid fa-images upload-icon"></i>
+          <h3>Drag & Drop Photos Here</h3>
+          <p>Or click to browse from your device</p>
+          <span class="upload-limit-info">Upload 10 to 20 photos (JPEG, PNG, WebP)</span>
+          <input type="file" id="file-input" multiple accept="image/*" class="file-input-hidden">
+        </div>
+
+        <!-- Selected Files Editor / Queue -->
+        <div class="upload-editor glass-card" id="upload-editor">
+          <h3>Upload Queue (<span id="queue-count">0</span> photos)</h3>
+          
+          <div class="editor-scroll-area" id="editor-queue">
+            <!-- Dynamically populated files to upload -->
+            <div class="empty-queue-msg">
+              <i class="fa-solid fa-folder-open"></i>
+              <p>No photos selected yet. Drag files or browse to begin editing captions.</p>
+            </div>
+          </div>
+
+          <div class="editor-actions">
+            <button class="btn btn-secondary" id="clear-queue-btn" disabled>
+              <i class="fa-solid fa-trash-can"></i> Clear All
+            </button>
+            <button class="btn btn-primary" id="save-queue-btn" disabled>
+              <i class="fa-solid fa-floppy-disk"></i> Save to Memory Board
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Photo Gallery Grid & Interactive Board -->
+  <section id="gallery-section" class="section reveal">
+    <div class="container">
+      <h2 class="section-title">Our Memory Board</h2>
+      <p class="section-subtitle">Hover over cards to see descriptions. Favorite or download moments we cherish.</p>
+
+      <!-- Gallery Filters & Search -->
+      <div class="gallery-controls">
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-filter="all">
+            <i class="fa-solid fa-border-all"></i> All Photos
+          </button>
+          <button class="filter-btn" data-filter="favorites">
+            <i class="fa-solid fa-heart"></i> Favorites
+          </button>
+        </div>
+        
+        <div class="gallery-actions">
+          <button class="btn btn-secondary btn-sm" id="load-default-photos">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Load Default Album
+          </button>
+          <button class="btn btn-danger btn-sm" id="clear-saved-photos">
+            <i class="fa-solid fa-circle-xmark"></i> Clear All Saved
+          </button>
+        </div>
+      </div>
+
+      <!-- Masonry Grid Wrapper -->
+      <div class="gallery-grid" id="gallery-grid">
+        <!-- Dynamically rendered memory cards go here -->
+      </div>
+      
+      <!-- Empty state when no photos -->
+      <div class="empty-gallery-state hidden" id="empty-gallery-state">
+        <div class="empty-icon-box">
+          <i class="fa-regular fa-image"></i>
+        </div>
+        <h3>Our Memory Board is Empty</h3>
+        <p>Start by uploading your own memories, or load our gorgeous sample album to see the website in action!</p>
+        <button class="btn btn-primary" id="empty-state-load-defaults">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Load Sample Album
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Favorite Memories Slideshow (Carousel) -->
+  <section id="slideshow-section" class="section reveal bg-overlay-section">
+    <div class="container">
+      <h2 class="section-title">The Favorite Reels</h2>
+      <p class="section-subtitle">Sit back and enjoy a smooth, revolving journey through our favorite snapshots.</p>
+
+      <div class="carousel-wrapper glass-card">
+        <div class="carousel-container" id="carousel-container">
+          <!-- Dynamically populated slideshow items -->
+          <div class="carousel-slide active">
+            <div class="slideshow-placeholder">
+              <i class="fa-solid fa-film"></i>
+              <p>Add some photos to your memory board to launch the favorite reels carousel!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carousel Navigation Controls -->
+        <button class="carousel-nav prev" id="carousel-prev" aria-label="Previous Slide">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="carousel-nav next" id="carousel-next" aria-label="Next Slide">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <!-- Carousel Progress and Indicators -->
+        <div class="carousel-indicators-container">
+          <div class="carousel-progress-bar" id="carousel-progress-bar"></div>
+          <div class="carousel-dots" id="carousel-dots">
+            <!-- Dynamic dots -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Memory Timeline Section -->
+  <section id="timeline-section" class="section reveal">
+    <div class="container">
+      <h2 class="section-title">Our Beautiful Journey</h2>
+      <p class="section-subtitle">Tracing key timestamps in our friendship, from day one to forever.</p>
+
+      <div class="timeline">
+        <div class="timeline-line"></div>
+        
+        <!-- Timeline Cards Container -->
+        <div id="timeline-cards-container">
+          <!-- Dynamically filled or pre-set timeline events -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why You're My Best Friend Cards Grid -->
+  <section id="reasons-section" class="section reveal">
+    <div class="container">
+      <h2 class="section-title">Why You're My Best Friend</h2>
+      <p class="section-subtitle">There are a million reasons, but here are the ones that define us most.</p>
+
+      <div class="reasons-grid" id="reasons-grid">
+        <!-- Customisable Animated Cards -->
+        <div class="reason-card glass-card">
+          <div class="reason-icon pink">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+          </div>
+          <h3>Always Supports Me</h3>
+          <p>No matter what time of night or how crazy the plan is, you stand by me and guide me through the dark.</p>
+        </div>
+
+        <div class="reason-card glass-card">
+          <div class="reason-icon purple">
+            <i class="fa-solid fa-face-grin-tears"></i>
+          </div>
+          <h3>Makes Me Laugh</h3>
+          <p>Inside jokes, silly faces, and uncontrollable laughing fits that make my stomach ache and wipe away tears.</p>
+        </div>
+
+        <div class="reason-card glass-card">
+          <div class="reason-icon gold">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <h3>Believes In Me</h3>
+          <p>When self-doubt creeps in, you remind me of my strengths and push me to achieve my wildest ambitions.</p>
+        </div>
+
+        <div class="reason-card glass-card">
+          <div class="reason-icon blue">
+            <i class="fa-solid fa-umbrella"></i>
+          </div>
+          <h3>Stays in Hard Times</h3>
+          <p>True friends show up in the rain. You held my hand and listened patiently during life's most storming chapters.</p>
+        </div>
+
+        <div class="reason-card glass-card">
+          <div class="reason-icon orange">
+            <i class="fa-solid fa-campground"></i>
+          </div>
+          <h3>Unforgettable Memories</h3>
+          <p>Road trips, late night diners, exam cram sessions, and endless adventures written into the book of our lives.</p>
+        </div>
+
+        <div class="reason-card glass-card">
+          <div class="reason-icon green">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <h3>Inspires Me Daily</h3>
+          <p>Your kindness, resilience, and general energy towards life motivate me to become a better person every single day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Friendship Quotes Section -->
+  <section id="quotes-section" class="section reveal bg-overlay-section">
+    <div class="container">
+      <div class="quote-container glass-card">
+        <i class="fa-solid fa-quote-left quote-mark"></i>
+        <div class="quote-text-box">
+          <p id="quote-display-text" class="quote-text">Life was meant for good friends and great adventures.</p>
+          <span id="quote-display-author" class="quote-author">— Anonymous</span>
+        </div>
+        <div class="quote-navigation">
+          <button class="quote-dot active" data-quote="0"></button>
+          <button class="quote-dot" data-quote="1"></button>
+          <button class="quote-dot" data-quote="2"></button>
+          <button class="quote-dot" data-quote="3"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Music Control Panel -->
+  <div class="music-floating-panel glass-card" id="music-panel">
+    <div class="music-info">
+      <div class="music-disc-wrapper">
+        <div class="music-disc" id="music-disc">
+          <i class="fa-solid fa-music"></i>
+        </div>
+      </div>
+      <div class="music-details">
+        <span class="music-title">Warm Piano Theme</span>
+        <span class="music-status" id="music-status">Paused</span>
+      </div>
+    </div>
+    
+    <div class="music-controls">
+      <button class="music-btn" id="music-play-btn" title="Play/Pause">
+        <i class="fa-solid fa-play"></i>
+      </button>
+      <div class="music-vol-container">
+        <button class="music-btn" id="music-mute-btn" title="Mute">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <input type="range" id="music-volume" min="0" max="1" step="0.1" value="0.5" class="volume-slider">
+      </div>
+    </div>
+    
+    <!-- Audio Element -->
+    <audio id="bg-audio" loop>
+      <!-- Royalty-free warm acoustic piano stream -->
+      <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+      Your browser does not support the audio element.
+    </audio>
+  </div>
+
+  <!-- Hidden Surprise Floating Button -->
+  <div class="hidden-surprise-trigger" id="surprise-trigger" title="Psst... Click for a surprise! ❤️">
+    <div class="surprise-heart-pulse">
+      <i class="fa-solid fa-heart"></i>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lightbox Photo Viewer -->
+  <div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close Viewer">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    
+    <div class="lightbox-content">
+      <button class="lightbox-nav prev" id="lightbox-prev" aria-label="Previous Photo">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      
+      <div class="lightbox-image-box">
+        <img src="" alt="Fullscreen Memory" id="lightbox-image">
+        <div class="lightbox-caption-box">
+          <p id="lightbox-caption"></p>
+        </div>
+      </div>
+      
+      <button class="lightbox-nav next" id="lightbox-next" aria-label="Next Photo">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Letter Surprise Modal Overlay -->
+  <div class="modal-overlay" id="surprise-modal">
+    <div class="modal-content glass-card letter-modal">
+      <button class="modal-close" id="surprise-modal-close" aria-label="Close Letter">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div class="letter-envelope">
+        <div class="heart-seal">❤️</div>
+      </div>
+      
+      <div class="letter-body">
+        <h2 class="letter-heading">To My Favorite Person...</h2>
+        <p class="letter-paragraph">Thank you for always being there for me. No matter where life takes us, you'll always be my favorite person and best friend. ❤️</p>
+        <p class="letter-paragraph">We have shared so many laughs, wiped away each other's tears, and built an unbreakable bond. Every day is Best Friend Day when I have a friend like you in my corner.</p>
+        <div class="letter-signature">
+          <span>With love and gratitude,</span>
+          <span class="signature-font" id="user-signature-display">Your Bestie</span>
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="surprise-replay-btn">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> More Sparkles!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friend Name Customization Modal Overlay -->
+  <div class="modal-overlay" id="customize-modal">
+    <div class="modal-content glass-card config-modal">
+      <button class="modal-close" id="customize-modal-close" aria-label="Close Settings">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <h3>Customize Your Surprise</h3>
+      <p class="modal-desc">Personalize the names shown across the surprise website. Changes are saved instantly!</p>
+      
+      <div class="form-group">
+        <label for="friend-name-input">Your Best Friend's Name:</label>
+        <input type="text" id="friend-name-input" placeholder="e.g., Sarah, Alex, Bestie" value="Bestie">
+      </div>
+      
+      <div class="form-group">
+        <label for="your-name-input">Your Name (for Signature):</label>
+        <input type="text" id="your-name-input" placeholder="e.g., Jessica, Sam, Your Bestie" value="Your Bestie">
+      </div>
+      
+      <div class="form-group">
+        <label for="music-url-input">Background Music URL (MP3 Link):</label>
+        <input type="text" id="music-url-input" placeholder="Paste a public MP3 link (e.g. from archive.org)">
+      </div>
+      
+      <div class="form-group">
+        <label for="music-file-input">Or Upload Custom Music (MP3 File):</label>
+        <input type="file" id="music-file-input" accept="audio/*">
+        <span class="upload-limit-info" style="font-size: 0.75rem; opacity: 0.8; margin-top: 4px; display: block;">Note: Uploaded files persist for the current session. Links persist forever.</span>
+      </div>
+      
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="save-config-btn">
+          <i class="fa-solid fa-check"></i> Apply Personalization
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back-to-top Button -->
+  <button class="back-to-top" id="back-to-top" title="Go to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- Interactive Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>Made with <span class="footer-heart"><i class="fa-solid fa-heart animate-pulse"></i></span> for my Best Friend</p>
+      <p class="footer-year">© <span id="current-year"></span>. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
